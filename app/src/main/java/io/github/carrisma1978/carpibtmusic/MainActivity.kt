@@ -48,6 +48,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(buildLayout())
         BtMusic.start(this)
+        // "Nearby devices": needed to see which phone is connected. Android's own pop-up.
+        if (!BtMusic.hasPermission(this)) requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 1)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (BtMusic.hasPermission(this)) BtMusic.permissionGranted()
+        else toast("Without \"Nearby devices\" the phone's name can't be shown")
     }
 
     override fun onResume() {

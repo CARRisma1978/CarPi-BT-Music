@@ -72,14 +72,15 @@ object BtMusic {
         if (app != null) return
         val ctx = context.applicationContext
         app = ctx
-        thread(name = "CarPiBtMusic-setup") {
-            if (ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                val ok = Root.run("pm grant ${ctx.packageName} ${Manifest.permission.BLUETOOTH_CONNECT}")
-                Log.i(TAG, "granted BLUETOOTH_CONNECT with root: $ok")
-            }
-            main.post { watchPhone(ctx); connectBrowser(ctx) }
-        }
+        watchPhone(ctx)
+        connectBrowser(ctx)
     }
+
+    fun hasPermission(ctx: Context) =
+        ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
+    /** Called once the user allows "Nearby devices": the phone can now be read. */
+    fun permissionGranted() = refreshPhone()
 
     // ----- which phone is connected (A2DP sink profile) -----
     @SuppressLint("MissingPermission")
@@ -190,13 +191,4 @@ object BtMusic {
     fun playPause() { val tc = controller?.transportControls ?: return; if (playing) tc.pause() else tc.play() }
     fun next() { controller?.transportControls?.skipToNext() }
     fun previous() { controller?.transportControls?.skipToPrevious() }
-}
-
-/** One root command at a time (Magisk). */
-object Root {
-    fun run(cmd: String): Boolean = try {
-        val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-        p.inputStream.readBytes()
-        p.waitFor() == 0
-    } catch (e: Exception) { false }
 }

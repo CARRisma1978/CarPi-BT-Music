@@ -1,4 +1,4 @@
-# CarPi BT Music
+﻿# CarPi BT Music
 
 Bluetooth music from the phone to the CarPi car stereo (Raspberry Pi 4, KonstaKANG LineageOS 24, rooted).
 A companion to [CarPi](https://github.com/CARRisma1978/CarPi).
@@ -12,8 +12,8 @@ play/pause and next.
 | Item | Detail |
 |---|---|
 | Layout | A: album art on the left, track and controls on the right, phone in a top bar |
-| Phone set-up | Pair with the Pi, then on the phone: Bluetooth → Raspberry Pi 4 → Media audio on |
+| Phone set-up | Pair with the Pi, then on the phone: Bluetooth â†’ Raspberry Pi 4 â†’ Media audio on |
 | Volume | The phone's volume controls the Pi's (Bluetooth absolute volume) |
 | Wi-Fi | Use 5 GHz Wi-Fi on the Pi: 2.4 GHz shares the Pi 4's radio chip and causes short gaps |
-| Root | Used once, to grant BLUETOOTH_CONNECT |
+| Permission | "Nearby devices", asked for on first start (no root needed) |
 | Signing | The same fixed debug key as CarPi, so updates install over each other |
