@@ -3,6 +3,9 @@
 
     <!-- Which phone is connected (granted with root, as in CarPi) -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Spectrum analyser: Android's Visualizer on the output mix needs these -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- To find the Bluetooth app's media browser -->
     <queries>
         <intent>

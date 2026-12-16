@@ -38,6 +38,9 @@ class MainActivity : Activity() {
     private lateinit var posText: TextView
     private lateinit var durText: TextView
     private lateinit var playButton: ImageView
+    private lateinit var spectrum: SpectrumView
+    private val ART = 4
+    private var viewMode = 0
     private val main = Handler(Looper.getMainLooper())
     private val refresh: () -> Unit = { update() }
     private val ticker = object : Runnable {
@@ -46,15 +49,20 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        viewMode = getSharedPreferences("carpibtmusic", MODE_PRIVATE).getInt("viewMode", 0)
         setContentView(buildLayout())
         BtMusic.start(this)
-        // "Nearby devices": needed to see which phone is connected. Android's own pop-up.
-        if (!BtMusic.hasPermission(this)) requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 1)
+        // Android's own pop-ups: "Nearby devices" (which phone is connected) and the microphone
+        // permission, which the spectrum analyser needs to read what is playing (not the mic).
+        val missing = listOf(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.RECORD_AUDIO)
+            .filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (BtMusic.hasPermission(this)) BtMusic.permissionGranted()
         else toast("Without \"Nearby devices\" the phone's name can't be shown")
+        startAnalyser()
     }
 
     override fun onResume() {
@@ -62,9 +70,11 @@ class MainActivity : Activity() {
         BtMusic.addListener(refresh)
         update()
         main.post(ticker)
+        startAnalyser()
     }
 
     override fun onPause() {
+        spectrum.stopCapture()
         BtMusic.removeListener(refresh)
         main.removeCallbacks(ticker)
         super.onPause()
@@ -105,7 +115,12 @@ class MainActivity : Activity() {
                     setColor(getColor(R.color.button)); cornerRadius = dp(16).toFloat()
                 }
             }
-            addView(art, LinearLayout.LayoutParams(dp(400), dp(400)))
+            spectrum = SpectrumView(context)
+            addView(android.widget.FrameLayout(context).apply {
+                addView(spectrum, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                addView(art, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                setOnClickListener { nextView() }
+            }, LinearLayout.LayoutParams(dp(400), dp(400)))
 
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -168,11 +183,28 @@ class MainActivity : Activity() {
         title.text = t?.title?.ifEmpty { null } ?: if (phone != null) "Nothing playing" else "Connect your phone"
         artist.text = t?.artist ?: ""
         album.text = t?.album ?: ""
-        if (t?.art != null) art.setImageBitmap(t.art) else art.setImageResource(R.drawable.ic_carpi)
-        art.setPadding(if (t?.art != null) 0 else dp(80), if (t?.art != null) 0 else dp(80),
-            if (t?.art != null) 0 else dp(80), if (t?.art != null) 0 else dp(80))
+        val showArt = viewMode == ART && t?.art != null
+        if (showArt) art.setImageBitmap(t!!.art)
+        art.visibility = if (showArt) View.VISIBLE else View.GONE
+        spectrum.visibility = if (showArt) View.GONE else View.VISIBLE
+        spectrum.style = if (viewMode == ART) 0 else viewMode
         playButton.setImageResource(if (BtMusic.playing) R.drawable.ic_pause else R.drawable.ic_play)
         updateProgress()
+    }
+
+    /** Tap the analyser: next style; album art joins the cycle when the phone sends some. */
+    private fun nextView() {
+        val count = if (BtMusic.track?.art != null) ART + 1 else ART
+        viewMode = (viewMode + 1) % count
+        getSharedPreferences("carpibtmusic", MODE_PRIVATE).edit().putInt("viewMode", viewMode).apply()
+        update()
+        spectrum.style = if (viewMode == ART) 0 else viewMode   // shows the style name briefly
+    }
+
+    private fun startAnalyser() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            spectrum.startCapture()
+        } else spectrum.setProblem("Allow the microphone permission")
     }
 
     private fun updateProgress() {
