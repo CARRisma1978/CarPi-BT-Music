@@ -99,6 +99,13 @@ class MainActivity : Activity() {
                 setOnClickListener { onLinkButton() }
             }
             addView(linkButton)
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_info)
+                imageTintList = ColorStateList.valueOf(getColor(R.color.text_dim))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                contentDescription = "About"
+                setOnClickListener { startActivity(android.content.Intent(this@MainActivity, AboutActivity::class.java)) }
+            }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginStart = dp(8) })
         }, LinearLayout.LayoutParams(MATCH_PARENT, dp(64)))
 
         // Art left, everything else right
@@ -116,10 +123,13 @@ class MainActivity : Activity() {
                 }
             }
             spectrum = SpectrumView(context)
+            spectrum.colour = getSharedPreferences("carpibtmusic", MODE_PRIVATE)
+                .getInt("graphColour", getColor(R.color.accent))
             addView(android.widget.FrameLayout(context).apply {
                 addView(spectrum, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 addView(art, android.widget.FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 setOnClickListener { nextView() }
+                setOnLongClickListener { pickColour(); true }
             }, LinearLayout.LayoutParams(dp(400), dp(400)))
 
             addView(LinearLayout(context).apply {
@@ -201,6 +211,36 @@ class MainActivity : Activity() {
         spectrum.style = if (viewMode == ART) 0 else viewMode   // shows the style name briefly
     }
 
+    /** Long-press the analyser: the same nine colours as CarPi's HW monitor. Tap one and it closes. */
+    private fun pickColour() {
+        val prefs = getSharedPreferences("carpibtmusic", MODE_PRIVATE)
+        var dialog: AlertDialog? = null
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(16), dp(16), dp(8))
+            COLOURS.forEach { c ->
+                addView(View(context).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(c)
+                        if (c == spectrum.colour) setStroke(dp(4), Color.WHITE)
+                    }
+                    setOnClickListener {
+                        spectrum.colour = c
+                        prefs.edit().putInt("graphColour", c).apply()
+                        dialog?.dismiss()
+                    }
+                }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(6); marginEnd = dp(6) })
+            }
+        }
+        dialog = AlertDialog.Builder(this)
+            .setTitle("Graph colour")
+            .setView(row)
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
     private fun startAnalyser() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             spectrum.startCapture()
@@ -249,6 +289,14 @@ class MainActivity : Activity() {
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
+    companion object {
+        /** The same nine as CarPi's HW monitor bar colours. */
+        val COLOURS = listOf(
+            0xFFC2185B, 0xFFE53935, 0xFFFB8C00, 0xFFFFB300, 0xFF43A047,
+            0xFF00897B, 0xFF1E88E5, 0xFF8E24AA, 0xFFE0E0E0,
+        ).map { it.toInt() }
+    }
 
     private fun dp(v: Int) = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics

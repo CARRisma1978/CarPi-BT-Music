@@ -36,7 +36,9 @@ class SpectrumView(context: Context) : View(context) {
     private var problem: String? = null
     private var labelUntil = 0L
 
-    private val accent = context.getColor(R.color.accent)
+    /** Graph colour, chosen by long-pressing the analyser. */
+    var colour = context.getColor(R.color.accent)
+        set(v) { field = v; invalidate() }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -123,7 +125,7 @@ class SpectrumView(context: Context) : View(context) {
     private fun drawBars(c: Canvas, l: Float, r: Float, t: Float, b: Float) {
         val gap = 4f
         val bw = (r - l - gap * (BANDS - 1)) / BANDS
-        fill.color = accent
+        fill.color = colour
         for (i in 0 until BANDS) {
             val x = l + i * (bw + gap)
             val top = b - level[i] * (b - t)
@@ -144,22 +146,22 @@ class SpectrumView(context: Context) : View(context) {
             for (row in 0 until rows) {
                 val y = b - row * (sh + gap)
                 val on = row < lit || (row == pk && peak[i] > 0.05f)
-                fill.color = when {
-                    !on -> 0xFF262626.toInt()
-                    row >= rows * 0.85 -> 0xFFEF5350.toInt()
-                    row >= rows * 0.6 -> 0xFFFFB300.toInt()
-                    else -> 0xFF66BB6A.toInt()
-                }
+                // The chosen colour, darker at the bottom and full brightness at the top.
+                fill.color = if (on) shade(colour, 0.5f + 0.5f * row / (rows - 1)) else 0xFF262626.toInt()
                 c.drawRect(x, y - sh, x + bw, y, fill)
             }
         }
     }
 
+    private fun shade(c: Int, f: Float) = Color.rgb(
+        (Color.red(c) * f).toInt(), (Color.green(c) * f).toInt(), (Color.blue(c) * f).toInt()
+    )
+
     private fun drawMirrored(c: Canvas, l: Float, r: Float, t: Float, b: Float) {
         val gap = 4f
         val bw = (r - l - gap * (BANDS - 1)) / BANDS
         val mid = (t + b) / 2
-        fill.color = accent
+        fill.color = colour
         for (i in 0 until BANDS) {
             val x = l + i * (bw + gap)
             val hh = max(1.5f, level[i] * (b - t) / 2)
@@ -178,10 +180,10 @@ class SpectrumView(context: Context) : View(context) {
             val xm = (x0 + x1) / 2
             path.cubicTo(xm, y(i - 1), xm, y(i), x1, y(i))
         }
-        stroke.color = accent
+        stroke.color = colour
         c.drawPath(path, stroke)
         path.lineTo(r, b); path.lineTo(l, b); path.close()
-        fill.color = (accent and 0x00FFFFFF) or 0x66000000
+        fill.color = (colour and 0x00FFFFFF) or 0x66000000
         c.drawPath(path, fill)
     }
 }
