@@ -52,8 +52,10 @@ class AboutActivity : Activity() {
                 head("Thank you")
                 body("Material Design icons by Google (Apache-2.0), for the player buttons")
 
-                head("Source code")
-                body("github.com/CARRisma1978/CarPi-BT-Music")
+                head("Licence")
+                body("CarPi BT Music is free software under the GNU GPL version 3.0. " +
+                    "It comes with ABSOLUTELY NO WARRANTY.\n" +
+                    "Source code: github.com/CARRisma1978/CarPi-BT-Music")
             }, android.view.ViewGroup.LayoutParams(-1, -2))
         })
     }

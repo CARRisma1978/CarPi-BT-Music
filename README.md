@@ -29,6 +29,7 @@ play/pause and next.
 
 | Step | Detail |
 |---|---|
+| Install | Download `CarPi-BT-Music-….apk` from the [Releases](https://github.com/CARRisma1978/CarPi-BT-Music/releases/latest) page and install it on the Pi. New builds install over old ones |
 | Pair | Pair the phone with the Pi |
 | Phone | Bluetooth → the Pi → **Media audio** on, **Phone calls off** (the Pi has no hands-free role; with it on the phone says "Problem connecting") |
 | Permissions | "Nearby devices" and microphone, asked for on first start (the analyser reads what is playing, not the mic). No root needed |
@@ -45,6 +46,11 @@ gradle assembleDebug
 
 The APK is signed with the same fixed key as CarPi, kept in the repository
 (`app/carpi-debug.keystore`), so every build installs over the previous one.
+
+## Licence
+
+CarPi BT Music is free software under the **GNU General Public License v3.0** (see `LICENSE`).
+It comes with ABSOLUTELY NO WARRANTY.
 
 ## Thank you
 
