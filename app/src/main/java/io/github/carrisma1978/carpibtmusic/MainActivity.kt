@@ -15,7 +15,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -24,12 +23,12 @@ import android.widget.Toast
 
 /**
  * Layout A: album art on the left; title, artist, album, progress and big controls on the
- * right; the connected phone and Connect / Disconnect in a bar along the top.
+ * right; the connected phone in a bar along the top (connecting is done from the phone:
+ * Android doesn't let an app connect or disconnect Bluetooth music).
  * Built in code, sized for the 1024 x 600 screen at density 160 (1 dp = 1 px).
  */
 class MainActivity : Activity() {
     private lateinit var phoneText: TextView
-    private lateinit var linkButton: Button
     private lateinit var art: ImageView
     private lateinit var title: TextView
     private lateinit var artist: TextView
@@ -83,7 +82,7 @@ class MainActivity : Activity() {
     private fun buildLayout(): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
 
-        // Top bar: phone + Connect / Disconnect
+        // Top bar: phone + About
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -93,12 +92,6 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(dp(36), dp(36)))
             phoneText = text("", 20f).apply { setPadding(dp(14), 0, 0, 0) }
             addView(phoneText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            linkButton = Button(context).apply {
-                isAllCaps = false
-                textSize = 16f
-                setOnClickListener { onLinkButton() }
-            }
-            addView(linkButton)
             addView(ImageView(context).apply {
                 setImageResource(R.drawable.ic_info)
                 imageTintList = ColorStateList.valueOf(getColor(R.color.text_dim))
@@ -188,7 +181,6 @@ class MainActivity : Activity() {
     private fun update() {
         val phone = BtMusic.phoneName
         phoneText.text = if (phone != null) "$phone – connected" else "No phone connected"
-        linkButton.text = if (phone != null) "Disconnect" else "Connect"
         val t = BtMusic.track
         title.text = t?.title?.ifEmpty { null } ?: if (phone != null) "Nothing playing" else "Connect your phone"
         artist.text = t?.artist ?: ""
@@ -254,28 +246,6 @@ class MainActivity : Activity() {
         durText.text = if (d > 0) time(d) else ""
         progress.progress = if (d > 0) (p * 1000 / d).toInt() else 0
     }
-
-    private fun onLinkButton() {
-        val dev = BtMusic.phone
-        if (dev != null) {
-            if (!BtMusic.setConnected(dev, false)) refused()
-            return
-        }
-        val phones = BtMusic.bondedPhones(this)
-        if (phones.isEmpty()) { toast("Pair the phone with the Pi in Bluetooth settings first"); return }
-        val names = phones.map { try { it.alias ?: it.name ?: it.address } catch (e: SecurityException) { it.address } }
-        AlertDialog.Builder(this)
-            .setTitle("Connect which phone?")
-            .setItems(names.toTypedArray()) { _, i -> if (!BtMusic.setConnected(phones[i], true)) refused() }
-            .show()
-    }
-
-    private fun refused() = AlertDialog.Builder(this)
-        .setTitle("Use the phone for this")
-        .setMessage("Android doesn't let this app connect or disconnect Bluetooth music. On the phone: " +
-            "Settings → Connected devices → ⚙ next to Raspberry Pi 4 → Media audio.")
-        .setPositiveButton("OK", null)
-        .show()
 
     private fun time(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }
 

@@ -45,7 +45,6 @@ object BtMusic {
     private var controller: MediaController? = null
     private var sinkProxy: BluetoothProfile? = null
 
-    var phone: BluetoothDevice? = null; private set
     var phoneName: String? = null; private set
     var track: Track? = null; private set
     var state: PlaybackState? = null; private set
@@ -105,29 +104,10 @@ object BtMusic {
     @SuppressLint("MissingPermission")
     private fun refreshPhone() {
         val d = try { sinkProxy?.connectedDevices?.firstOrNull() } catch (e: SecurityException) { null }
-        phone = d
         phoneName = d?.let { try { it.alias ?: it.name } catch (e: SecurityException) { null } ?: "Phone" }
         if (d == null) { track = null; state = null }
         changed()
     }
-
-    /** Connect / disconnect the music link from the Pi. Returns false if Android refuses. */
-    fun setConnected(dev: BluetoothDevice, connect: Boolean): Boolean {
-        val p = sinkProxy ?: return false
-        return try {
-            val m = p.javaClass.getMethod(if (connect) "connect" else "disconnect", BluetoothDevice::class.java)
-            (m.invoke(p, dev) as? Boolean) ?: true
-        } catch (e: Exception) {
-            Log.w(TAG, "${if (connect) "connect" else "disconnect"} refused: ${e.cause?.message ?: e.message}")
-            false
-        }
-    }
-
-    /** Bonded devices, for "Connect" when no phone is connected. */
-    @SuppressLint("MissingPermission")
-    fun bondedPhones(ctx: Context): List<BluetoothDevice> = try {
-        ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices?.toList().orEmpty()
-    } catch (e: SecurityException) { emptyList() }
 
     // ----- track info and controls (the Bluetooth app's media browser) -----
     private fun connectBrowser(ctx: Context) {

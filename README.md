@@ -16,13 +16,13 @@ play/pause and next.
 
 | Item | Detail |
 |---|---|
-| Layout | Phone and Connect/Disconnect in a top bar; spectrum analyser on the left; track, progress and controls on the right |
+| Layout | Connected phone in a top bar; spectrum analyser on the left; track, progress and controls on the right |
 | Spectrum analyser | 24 bands, 50 Hz–16 kHz, of what is playing. **Tap** to switch style (classic bars, LED segments, mirrored, smooth line); **long-press** for a colour picker (nine colours). Album art joins the cycle if the phone sends any (a Pixel 9 Pro doesn't) |
 | Audio focus | Poweramp, CarPi Radio and the phone's music pause for each other (handled by Android's Bluetooth app) |
 | Steering wheel | Media keys from [CarPi](https://github.com/CARRisma1978/CarPi)'s steering-wheel controls play/pause and skip on the phone when it is the active player |
 | Titles | Shown as the phone's player sends them; a file extension at the end (`.mp3`, `.m4a` …) is hidden, as some players send the file name |
 | Volume | The phone's volume controls the Pi's (Bluetooth absolute volume) |
-| Disconnect | Android only lets its own settings disconnect a phone, so the app says to use the phone's Media audio switch |
+| Connecting | Done from the phone (Bluetooth settings → the Pi → Media audio): Android doesn't let an app connect or disconnect Bluetooth music |
 | About | ⓘ in the top bar |
 
 ## Setting up
