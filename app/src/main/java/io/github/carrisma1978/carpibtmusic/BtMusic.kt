@@ -164,7 +164,10 @@ object BtMusic {
     private fun setTrack(ctx: Context, m: MediaMetadata?) {
         if (m == null) { track = null; changed(); return }
         val t = Track(
-            title = m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "",
+            // Some phone players send the file name as the title: drop any file extension
+            // (a dot and 2-5 letters/digits at the end, no spaces, so "Mr. Blue Sky" stays whole).
+            title = (m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "")
+                .replace(Regex("""\.[A-Za-z0-9]{2,5}$"""), ""),
             artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: "",
             album = m.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: "",
             durationMs = m.getLong(MediaMetadata.METADATA_KEY_DURATION),

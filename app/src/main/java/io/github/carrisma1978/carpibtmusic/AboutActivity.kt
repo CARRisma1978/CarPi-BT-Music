@@ -53,7 +53,7 @@ class AboutActivity : Activity() {
                 body("Material Design icons by Google (Apache-2.0), for the player buttons")
 
                 head("Source code")
-                body("github.com/CARRisma1978/CarPi-BT-Music (private)")
+                body("github.com/CARRisma1978/CarPi-BT-Music")
             }, android.view.ViewGroup.LayoutParams(-1, -2))
         })
     }
