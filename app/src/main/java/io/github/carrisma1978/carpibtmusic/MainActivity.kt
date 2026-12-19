@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(getColor(R.color.bar))
             setPadding(dp(16), 0, dp(16), 0)
-            addView(ImageView(context).apply { setImageResource(R.drawable.ic_carpi) },
+            addView(ImageView(context).apply { setImageResource(R.drawable.ic_app) },
                 LinearLayout.LayoutParams(dp(36), dp(36)))
             phoneText = text("", 20f).apply { setPadding(dp(14), 0, 0, 0) }
             addView(phoneText, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
