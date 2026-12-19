@@ -19,7 +19,12 @@ class AboutActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The night logo's navy, as CarPi's and CarPi Radio's About.
+        val navy = android.graphics.Color.rgb(11, 16, 32)
+        window.statusBarColor = navy
+        window.navigationBarColor = navy
         setContentView(ScrollView(this).apply {
+            setBackgroundColor(navy)
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(48), dp(32), dp(48), dp(32))
@@ -29,8 +34,9 @@ class AboutActivity : Activity() {
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    addView(ImageView(context).apply { setImageResource(R.drawable.ic_carpi) },
-                        LinearLayout.LayoutParams(dp(96), dp(96)))
+                    // The night logo, see-through, on the navy page (720 × 240: 330 × 110 dp).
+                    addView(ImageView(context).apply { setImageResource(R.drawable.carpi_logo) },
+                        LinearLayout.LayoutParams(dp(330), dp(110)))
                     addView(LinearLayout(context).apply {
                         orientation = LinearLayout.VERTICAL
                         setPadding(dp(24), 0, 0, 0)
